@@ -49,7 +49,7 @@ Dataset: [Kaggle — Natural Language Processing with Disaster Tweets](https://w
 ## Flujo de Git (cero conflictos)
 
 Cada bloque trabaja en su propia rama desde `main`:
-- **Bloque A:** `git checkout -b bloque-a-eda-baseline`
+- **Bloque A (Paulina):** `git checkout -b bloque-a-eda-baseline`
 - **Bloque B (Perea):** `git checkout -b bloque-b-modelos-dl`
 - **Bloque C:** `git checkout -b bloque-c-demo`
 
