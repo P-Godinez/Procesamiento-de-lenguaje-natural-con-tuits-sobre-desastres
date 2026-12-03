@@ -1,0 +1,21 @@
+# Core data & ML
+numpy>=1.26.0
+pandas>=2.1.0
+scikit-learn>=1.4.0
+scipy>=1.12.0
+statsmodels>=0.14.0
+
+# Visualization
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# Deep Learning & NLP
+torch>=2.2.0
+transformers>=4.40.0
+datasets>=2.18.0
+accelerate>=0.28.0
+huggingface-hub>=0.22.0
+
+# Demo UI
+gradio>=4.25.0
+streamlit>=1.33.0

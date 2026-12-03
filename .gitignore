@@ -1,0 +1,23 @@
+# Raw Kaggle datasets & heavy model weights (>100 MB breaks GitHub)
+data/raw/
+models/*
+!models/.gitkeep
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.h5
+*.ckpt
+*.pkl
+*.joblib
+
+# Caches & environments
+.cache/
+huggingface/
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.DS_Store
