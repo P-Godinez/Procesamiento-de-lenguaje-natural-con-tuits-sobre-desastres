@@ -1,0 +1,31 @@
+{
+  "model": "distilbert",
+  "n_test": 1124,
+  "f1": 0.8151351351351351,
+  "f1_ci95": [
+    0.7868662939448497,
+    0.8421079594477998
+  ],
+  "precision": 0.843400447427293,
+  "recall": 0.7887029288702929,
+  "accuracy": 0.847864768683274,
+  "roc_auc": 0.9022743759472518,
+  "confusion_matrix [[TN,FP],[FN,TP]]": [
+    [
+      576,
+      70
+    ],
+    [
+      101,
+      377
+    ]
+  ],
+  "mcnemar_vs_baseline": {
+    "b_ref_acierta_modelo_falla": 54,
+    "c_ref_falla_modelo_acierta": 103,
+    "p_value": 0.00011356958374471759,
+    "significativo_alpha_0.05": true,
+    "modelo": "distilbert",
+    "referencia": "baseline"
+  }
+}

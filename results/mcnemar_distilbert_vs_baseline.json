@@ -1,0 +1,8 @@
+{
+  "b_ref_acierta_modelo_falla": 54,
+  "c_ref_falla_modelo_acierta": 103,
+  "p_value": 0.00011356958374471759,
+  "significativo_alpha_0.05": true,
+  "modelo": "distilbert",
+  "referencia": "baseline"
+}
