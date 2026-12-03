@@ -252,26 +252,28 @@ def save_evaluation_artifacts(
     y_pred_arr = np.asarray(y_pred, dtype=int)
     y_prob_arr = np.asarray(y_prob, dtype=float)
 
-    try:
-        from src.evaluate import evaluate_model  # type: ignore
+    if Path(results_dir).resolve() == DEFAULT_RESULTS_DIR.resolve():
+        try:
+            from src.evaluate import evaluate_model  # type: ignore
 
-        return evaluate_model(
-            model_name=model_name,
-            y_true=y_true_arr,
-            y_pred=y_pred_arr,
-            y_prob=y_prob_arr,
-        )
-    except ImportError:
-        logger.warning(
-            "src.evaluate.evaluate_model not found; using built-in artifact exporter for '%s'.",
-            model_name,
-        )
-    except Exception as exc:
-        logger.warning(
-            "src.evaluate.evaluate_model failed (%s); falling back to built-in artifact exporter for '%s'.",
-            exc,
-            model_name,
-        )
+            return evaluate_model(
+                model_name=model_name,
+                y_true=y_true_arr,
+                y_pred=y_pred_arr,
+                y_prob=y_prob_arr,
+                ids=ids,
+            )
+        except ImportError:
+            logger.warning(
+                "src.evaluate.evaluate_model not found; using built-in artifact exporter for '%s'.",
+                model_name,
+            )
+        except Exception as exc:
+            logger.warning(
+                "src.evaluate.evaluate_model failed (%s); falling back to built-in artifact exporter for '%s'.",
+                exc,
+                model_name,
+            )
 
     results_dir = Path(results_dir)
     figures_dir = results_dir / "figures"
@@ -335,6 +337,7 @@ def save_evaluation_artifacts(
 def train_bilstm(
     train_df: pd.DataFrame,
     val_df: pd.DataFrame,
+    test_df: Optional[pd.DataFrame] = None,
     model_dir: Path = DEFAULT_MODEL_DIR,
     results_dir: Path = DEFAULT_RESULTS_DIR,
     epochs: int = 15,
@@ -451,21 +454,65 @@ def train_bilstm(
             if epochs_no_improve >= patience:
                 break
 
-    if best_probs is None:
-        best_probs = predict_proba_loader(model, val_loader, device)
+    if test_df is not None:
+        best_model, best_vocab, best_cfg, best_dev = load_bilstm(
+            model_dir=model_dir, device=device
+        )
+        test_ds = TweetDataset(
+            test_df["text"].astype(str).tolist(),
+            vocab=best_vocab,
+            labels=test_df["target"].astype(int).tolist(),
+            max_len=best_cfg.max_len,
+        )
+        test_loader = DataLoader(test_ds, batch_size=batch_size, shuffle=False)
+        eval_probs = predict_proba_loader(best_model, test_loader, best_dev)
+        eval_preds = (eval_probs >= 0.5).astype(int)
+        eval_y = test_df["target"].astype(int).to_numpy()
+        eval_ids = test_df["id"].tolist() if "id" in test_df.columns else None
+    else:
+        if best_probs is None:
+            best_probs = predict_proba_loader(model, val_loader, device)
+        eval_probs = best_probs
+        eval_preds = (eval_probs >= 0.5).astype(int)
+        eval_y = y_val
+        eval_ids = val_df["id"].tolist() if "id" in val_df.columns else None
 
-    best_preds = (best_probs >= 0.5).astype(int)
-    ids = val_df["id"].tolist() if "id" in val_df.columns else None
     metrics = save_evaluation_artifacts(
         model_name="bilstm",
-        y_true=y_val,
-        y_pred=best_preds,
-        y_prob=best_probs,
-        ids=ids,
+        y_true=eval_y,
+        y_pred=eval_preds,
+        y_prob=eval_probs,
+        ids=eval_ids,
         results_dir=results_dir,
     )
+
+    robustness: Optional[Dict[str, Any]] = None
+    if test_df is not None and Path(results_dir).resolve() == DEFAULT_RESULTS_DIR.resolve():
+        try:
+            from src.evaluate import robustness_report  # type: ignore
+
+            best_model, best_vocab, best_cfg, best_dev = load_bilstm(
+                model_dir=model_dir, device=device
+            )
+
+            def _predict_batch(texts: List[str]) -> List[int]:
+                ds = TweetDataset(texts, vocab=best_vocab, max_len=best_cfg.max_len)
+                loader = DataLoader(ds, batch_size=batch_size, shuffle=False)
+                probs = predict_proba_loader(best_model, loader, best_dev)
+                return (probs >= 0.5).astype(int).tolist()
+
+            robustness = robustness_report(
+                model_name="bilstm",
+                predict_fn=_predict_batch,
+                texts=test_df["text"].astype(str).tolist(),
+                y_true=eval_y,
+            )
+        except Exception as exc:
+            logger.warning("robustness_report failed for bilstm: %s", exc)
+
     return {
         "metrics": metrics,
+        "robustness": robustness,
         "best_val_f1": round(best_val_f1, 4),
         "history": history,
         "device": str(device),
@@ -511,9 +558,12 @@ def main() -> None:
 
     train_df = pd.read_csv(train_path)
     val_df = pd.read_csv(val_path)
+    test_path = args.data_dir / "test.csv"
+    test_df = pd.read_csv(test_path) if test_path.exists() else None
     summary = train_bilstm(
         train_df=train_df,
         val_df=val_df,
+        test_df=test_df,
         model_dir=args.model_dir,
         results_dir=args.results_dir,
         epochs=args.epochs,

@@ -1,0 +1,18 @@
+{
+  "original": {
+    "f1": 0.7247058823529412,
+    "cambio_vs_original": 0.0
+  },
+  "sin URLs/menciones/hashtags": {
+    "f1": 0.7024390243902439,
+    "cambio_vs_original": -0.02226685796269734
+  },
+  "todo en MAYUSCULAS": {
+    "f1": 0.7247058823529412,
+    "cambio_vs_original": 0.0
+  },
+  "errores de ortografia": {
+    "f1": 0.6243523316062176,
+    "cambio_vs_original": -0.10035355074672359
+  }
+}

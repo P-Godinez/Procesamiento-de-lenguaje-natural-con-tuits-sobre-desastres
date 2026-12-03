@@ -1,0 +1,8 @@
+{
+  "b_ref_acierta_modelo_falla": 71,
+  "c_ref_falla_modelo_acierta": 57,
+  "p_value": 0.250439880619259,
+  "significativo_alpha_0.05": false,
+  "modelo": "bilstm",
+  "referencia": "baseline"
+}

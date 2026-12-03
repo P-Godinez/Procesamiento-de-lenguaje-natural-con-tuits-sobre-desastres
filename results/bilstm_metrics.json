@@ -1,0 +1,31 @@
+{
+  "model": "bilstm",
+  "n_test": 1124,
+  "f1": 0.7247058823529412,
+  "f1_ci95": [
+    0.6894031668696712,
+    0.7573974652349938
+  ],
+  "precision": 0.8279569892473119,
+  "recall": 0.6443514644351465,
+  "accuracy": 0.791814946619217,
+  "roc_auc": 0.8260894205733383,
+  "confusion_matrix [[TN,FP],[FN,TP]]": [
+    [
+      582,
+      64
+    ],
+    [
+      170,
+      308
+    ]
+  ],
+  "mcnemar_vs_baseline": {
+    "b_ref_acierta_modelo_falla": 71,
+    "c_ref_falla_modelo_acierta": 57,
+    "p_value": 0.250439880619259,
+    "significativo_alpha_0.05": false,
+    "modelo": "bilstm",
+    "referencia": "baseline"
+  }
+}
